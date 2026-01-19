@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mapa de Venezuela interactivo</title>
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+  }
+
+  #contador {
+    background: #111;
+    color: white;
+    padding: 10px;
+    text-align: center;
+    font-size: 16px;
+  }
+
+  #map {
+    height: 85vh;
+    width: 100%;
+  }
+
+  /* Marca de agua */
+  #marca {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    opacity: 0.4;
+    font-size: 14px;
+    color: #000;
+    background: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+    z-index: 9999;
+    pointer-events: none;
+  }
+
+  /* Animación explosión */
+  .explosion {
+    animation: explode 0.4s ease-out;
+  }
+
+  @keyframes explode {
+    from {
+      transform: scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: scale(2.5);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div id="contador">Puntos creados: 0</div>
+<div id="map"></div>
+<div id="marca">Hecha por ChatGPT</div>
+
+<audio id="bubbleSound" preload="auto">
+  <source src="https://www.soundjay.com/buttons/sounds/button-16.mp3" type="audio/mpeg">
+</audio>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  let totalPuntos = 0;
+  const contador = document.getElementById("contador");
+  const sonido = document.getElementById("bubbleSound");
+
+  const map = L.map("map").setView([6.4238, -66.5897], 6);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap"
+  }).addTo(map);
+
+  map.on("click", function (e) {
+    totalPuntos++;
+    contador.textContent = "Puntos creados: " + totalPuntos;
+
+    const punto = L.circleMarker(e.latlng, {
+      radius: 7,
+      color: "red",
+      fillColor: "red",
+      fillOpacity: 0.9
+    }).addTo(map);
+
+    const elemento = punto.getElement();
+
+    setTimeout(() => {
+      if (elemento) {
+        elemento.classList.add("explosion");
+      }
+
+      sonido.currentTime = 0;
+      sonido.play();
+
+      setTimeout(() => {
+        map.removeLayer(punto);
+      }, 400);
+    }, 5000);
+  });
+</script>
+
+</body>
+  </html>
